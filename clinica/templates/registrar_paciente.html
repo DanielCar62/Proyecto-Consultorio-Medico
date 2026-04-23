@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar Paciente - Consultorio</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f6;
+            color: #2b3452;
+        }
+
+        .form-card {
+            border: none;
+            border-radius: 12px;
+            background-color: #ffffff;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 0.4rem;
+            font-size: 0.95rem;
+        }
+
+        .form-control {
+            padding: 0.75rem 1rem;
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .form-control:focus {
+            background-color: #ffffff;
+            border-color: #198754;
+            box-shadow: 0 0 0 0.25rem rgba(25, 135, 84, 0.25);
+        }
+
+        .btn-action {
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            border-radius: 8px;
+            font-size: 1.05rem;
+        }
+
+        .section-title {
+            position: relative;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+            color: #2b3452;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            height: 3px;
+            width: 40px;
+            background-color: #198754;
+            border-radius: 2px;
+        }
+        
+        .cita-box {
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+    </style>
+</head>
+<body class="py-5">
+    
+    <div class="container">
+        <div class="card shadow-sm form-card" style="max-width: 800px; margin: 0 auto;">
+            
+            <div class="card-body p-4 p-md-5">
+                
+                <div class="text-center mb-5">
+                    <div class="d-inline-flex align-items-center justify-content-center bg-success bg-opacity-10 text-success rounded-circle mb-3" style="width: 70px; height: 70px;">
+                        <i class="bi bi-person-vcard fs-1"></i>
+                    </div>
+                    <h2 class="fw-bold text-dark mb-1">Registrar Nuevo Paciente</h2>
+                    <p class="text-muted">Ingresa los datos del paciente y programa su primera cita.</p>
+                </div>
+
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} d-flex align-items-center shadow-sm border-0 mb-4" role="alert">
+                            <i class="bi {% if message.tags == 'error' %}bi-exclamation-triangle-fill{% else %}bi-info-circle-fill{% endif %} fs-5 me-3"></i>
+                            <div>{{ message }}</div>
+                            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <form method="POST" action="">
+                    {% csrf_token %}
+                    
+                    <h5 class="section-title">Datos Personales</h5>
+                    
+                    <div class="row g-4 mb-2">
+                        <div class="col-md-12">
+                            <label class="form-label">Nombre Completo</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0 text-muted">
+                                    <i class="bi bi-person"></i>
+                                </span>
+                                <input type="text" name="nombre" class="form-control border-start-0 ps-0 bg-light" placeholder="Ej. Juan Pérez López" value="{{ nombre|default:'' }}" required>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Correo Electrónico</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0 text-muted">
+                                    <i class="bi bi-envelope"></i>
+                                </span>
+                                <input type="email" name="correo" class="form-control border-start-0 ps-0 bg-light" placeholder="correo@ejemplo.com" value="{{ correo }}" required>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Teléfono</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0 text-muted">
+                                    <i class="bi bi-telephone"></i>
+                                </span>
+                                <input type="text" name="telefono" class="form-control border-start-0 ps-0 bg-light" placeholder="10 dígitos" value="{{ telefono|default:'' }}" required>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Fecha de Nacimiento</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0 text-muted">
+                                    <i class="bi bi-calendar3"></i>
+                                </span>
+                                <input type="date" name="fecha_nacimiento" class="form-control border-start-0 ps-0 bg-light" value="{{ fecha_nacimiento|default:'' }}" max="{% now 'Y-m-d' %}" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="cita-box">
+                        <h5 class="section-title text-success mb-4" style="font-size: 1.1rem;">
+                            <i class="bi bi-calendar-plus me-2"></i>Agendar Primera Cita
+                        </h5>
+                        
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Fecha de la Cita</label>
+                                <input type="date" name="fecha_cita" id="id_fecha_cita" class="form-control bg-white" value="{{ fecha_cita|default:'' }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Hora de la Cita</label>
+                                <input type="time" name="hora_cita" id="id_hora_cita" class="form-control bg-white" value="{{ hora_cita|default:'' }}" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-column gap-3 mt-5">
+                        <button type="submit" class="btn btn-success btn-action shadow-sm w-100">
+                            <i class="bi bi-person-check-fill me-2"></i> Registrar Paciente y Guardar Cita
+                        </button>
+                        <a href="{% url 'agendar_cita' %}" class="btn btn-light border text-muted btn-action w-100">
+                            <i class="bi bi-x-circle me-2"></i> Cancelar Registro
+                        </a>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const fechaCitaInput = document.getElementById('id_fecha_cita');
+        const horaCitaInput = document.getElementById('id_hora_cita');
+
+        const hoyDate = new Date();
+        hoyDate.setMinutes(hoyDate.getMinutes() - hoyDate.getTimezoneOffset());
+        const hoyStr = hoyDate.toISOString().split('T')[0];
+
+        if (fechaCitaInput) {
+            fechaCitaInput.setAttribute('min', hoyStr);
+
+            fechaCitaInput.addEventListener('change', function() {
+                if (this.value === hoyStr) {
+                    const ahora = new Date();
+                    const horaStr = ahora.getHours().toString().padStart(2, '0') + ":" + ahora.getMinutes().toString().padStart(2, '0');
+                    horaCitaInput.setAttribute('min', horaStr);
+                } else {
+                    horaCitaInput.removeAttribute('min');
+                }
+            });
+        }
+    </script>
+</body>
+</html>

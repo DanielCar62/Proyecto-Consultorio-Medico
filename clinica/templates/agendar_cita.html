@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agendar Nueva Cita - Consultorio</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f6;
+            color: #2b3452;
+        }
+
+        .form-card {
+            border: none;
+            border-radius: 12px;
+            background-color: #ffffff;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 0.4rem;
+        }
+
+        .form-control, .form-select {
+            padding: 0.75rem 1rem;
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .form-control:focus, .form-select:focus {
+            background-color: #ffffff;
+            border-color: #198754;
+            box-shadow: 0 0 0 0.25rem rgba(25, 135, 84, 0.25);
+        }
+
+        .btn-action {
+            padding: 0.6rem 1.5rem;
+            font-weight: 600;
+            border-radius: 8px;
+        }
+ 
+        .new-patient-box {
+            background-color: #f0fdf4;
+            border: 1px dashed #86efac;
+            border-radius: 8px;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+    </style>
+</head>
+<body class="d-flex align-items-center justify-content-center" style="min-height: 100vh; padding: 2rem 0;">
+    
+    <div class="container">
+        <div class="card shadow-sm form-card" style="max-width: 600px; margin: 0 auto;">
+            
+            <div class="card-body p-4 p-md-5">
+                
+                <div class="text-center mb-4">
+                    <div class="d-inline-flex align-items-center justify-content-center bg-success bg-opacity-10 text-success rounded-circle mb-3" style="width: 60px; height: 60px;">
+                        <i class="bi bi-calendar-plus-fill fs-2"></i>
+                    </div>
+                    <h3 class="fw-bold text-dark mb-1">Agendar Nueva Cita</h3>
+                    <p class="text-muted">Completa los datos para reservar un espacio en la agenda.</p>
+                </div>
+
+                <div class="new-patient-box mb-4">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-info-circle text-success fs-4 me-3"></i>
+                        <div>
+                            <span class="d-block fw-bold text-dark" style="font-size: 0.95rem;">¿Es la primera vez del paciente?</span>
+                            <span class="text-muted small">Debes registrarlo antes de agendar.</span>
+                        </div>
+                    </div>
+                    <a href="{% url 'registrar_paciente' %}" class="btn btn-sm btn-outline-success fw-medium shadow-sm">
+                        <i class="bi bi-person-plus-fill me-1"></i> Registrar Paciente
+                    </a>
+                </div>
+
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-danger d-flex align-items-center shadow-sm border-0 mb-4" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill fs-5 me-3"></i>
+                            <div>
+                                <strong>¡Error al agendar!</strong><br>
+                                {{ message }}
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <form method="POST" action="{% url 'agendar_cita' %}">
+                    {% csrf_token %}
+                    
+                    <div class="mb-4">
+                        <label class="form-label">Seleccionar Paciente</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0 text-muted">
+                                <i class="bi bi-person"></i>
+                            </span>
+                            <select name="paciente_id" class="form-select border-start-0 ps-0 bg-light" required>
+                                <option value="" disabled {% if not datos.paciente %}selected{% endif %}>-- Elige un paciente de la lista --</option>
+                                {% for paciente in pacientes %}
+                                    <option value="{{ paciente.id }}" {% if paciente.id|stringformat:"s" == datos.paciente %}selected{% endif %}>
+                                        {{ paciente.nombre_completo }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4 g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Fecha de la Cita</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0 text-muted">
+                                    <i class="bi bi-calendar-event"></i>
+                                </span>
+                                <input type="date" name="fecha" id="id_fecha" class="form-control border-start-0 ps-0 bg-light" required value="{{ datos.fecha }}">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Hora de la Cita</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0 text-muted">
+                                    <i class="bi bi-clock"></i>
+                                </span>
+                                <input type="time" name="hora" id="id_hora" class="form-control border-start-0 ps-0 bg-light" required value="{{ datos.hora }}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="text-muted opacity-25 mb-4">
+                    
+                    <div class="d-flex flex-column flex-sm-row justify-content-between gap-2">
+                        <a href="{% url 'agenda' %}" class="btn btn-light border text-muted btn-action order-2 order-sm-1">
+                            <i class="bi bi-arrow-left me-1"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-success btn-action shadow-sm order-1 order-sm-2">
+                            <i class="bi bi-check2-circle me-1"></i> Guardar Cita
+                        </button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+       
+        const fechaInput = document.getElementById('id_fecha');
+        const horaInput = document.getElementById('id_hora');
+        
+        const hoyDate = new Date();
+        hoyDate.setMinutes(hoyDate.getMinutes() - hoyDate.getTimezoneOffset());
+        const hoyStr = hoyDate.toISOString().split('T')[0];
+        
+        fechaInput.setAttribute('min', hoyStr);
+        
+        fechaInput.addEventListener('change', function() {
+            if (this.value === hoyStr) {
+                const ahora = new Date();
+                const horaStr = ahora.getHours().toString().padStart(2, '0') + ":" + ahora.getMinutes().toString().padStart(2, '0');
+                horaInput.setAttribute('min', horaStr);
+            } else {
+                horaInput.removeAttribute('min');
+            }
+        });
+    </script>
+</body>
+</html>

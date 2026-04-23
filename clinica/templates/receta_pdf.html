@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Receta Médica - {{ consulta.paciente.nombre_completo }}</title>
+    <style>
+        @page {
+            size: letter portrait;
+            margin: 2cm;
+        }
+        
+        body {
+            font-family: Helvetica, Arial, sans-serif;
+            color: #2b3452;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .text-green { color: #157347; }
+        .text-muted { color: #6c757d; }
+        .text-right { text-align: right; }
+        .font-bold { font-weight: bold; }
+
+        .header-table {
+            width: 100%;
+            border-bottom: 3px solid #198754;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .clinic-name {
+            font-size: 26px;
+            font-weight: bold;
+            color: #157347;
+            margin: 0;
+            letter-spacing: 1px;
+        }
+        
+        .clinic-slogan {
+            font-size: 12px;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 5px;
+        }
+
+        .info-box {
+            background-color: #f4f7f6;
+            padding: 15px;
+            margin-bottom: 30px;
+        }
+
+        .info-table {
+            width: 100%;
+        }
+        
+        .info-table td {
+            padding: 4px 0;
+            vertical-align: top;
+        }
+
+        .info-label {
+            font-weight: bold;
+            color: #495057;
+            width: 120px;
+            font-size: 13px;
+        }
+
+        .rx-symbol {
+            font-size: 40px;
+            font-weight: bold;
+            color: #198754;
+            font-family: 'Times New Roman', Times, serif;
+            margin-bottom: 15px;
+        }
+
+        .tratamiento-texto {
+            font-size: 15px;
+            line-height: 1.8;
+            color: #333;
+            min-height: 250px; 
+        }
+
+        .firma-container {
+            width: 100%;
+            margin-top: 60px;
+        }
+
+        .firma-box {
+            width: 250px;
+            float: right;
+            text-align: center;
+        }
+
+        .linea-firma {
+            border-top: 1px solid #2b3452;
+            margin-bottom: 8px;
+        }
+
+        .firma-texto {
+            font-size: 13px;
+            color: #495057;
+            margin: 0;
+        }
+
+        .footer {
+            margin-top: 50px;
+            text-align: center;
+            border-top: 1px solid #e9ecef;
+            padding-top: 10px;
+            font-size: 11px;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+
+    <table class="header-table">
+        <tr>
+            <td style="width: 60%;">
+                <h1 class="clinic-name">CLÍNICA MÉDICA</h1>
+                <div class="clinic-slogan">Tu Salud, Nuestra Prioridad</div>
+            </td>
+            <td style="width: 40%; text-align: right; font-size: 12px; color: #495057; line-height: 1.4;">
+                <strong>Dr. Médico Tratante</strong><br>
+                Medicina General<br>
+                Cédula Prof: XXXXXXX<br>
+                Tel: (555) 123-4567
+            </td>
+        </tr>
+    </table>
+
+    <div class="info-box">
+        <table class="info-table">
+            <tr>
+                <td class="info-label">Paciente:</td>
+                <td style="font-size: 16px; font-weight: bold; color: #157347;">{{ consulta.paciente.nombre_completo }}</td>
+                <td class="info-label text-right">Fecha:</td>
+                <td class="text-right font-bold">{{ consulta.fecha_consulta|date:"d/m/Y" }}</td>
+            </tr>
+            <tr>
+                <td class="info-label" style="padding-top: 10px;">Signos Vitales:</td>
+                <td colspan="3" style="padding-top: 10px;">
+                    <strong>Peso:</strong> {{ consulta.peso|default:"--" }} kg &nbsp;|&nbsp; 
+                    <strong>Presión:</strong> {{ consulta.presion_arterial|default:"--" }}
+                    {% if consulta.temperatura %}
+                    &nbsp;|&nbsp; <strong>Temp:</strong> {{ consulta.temperatura }} °C
+                    {% endif %}
+                </td>
+            </tr>
+            {% if consulta.alergias %}
+            <tr>
+                <td class="info-label" style="padding-top: 10px; color: #dc3545;">Alergias:</td>
+                <td colspan="3" style="padding-top: 10px; color: #dc3545; font-weight: bold;">
+                    {{ consulta.alergias }}
+                </td>
+            </tr>
+            {% endif %}
+        </table>
+    </div>
+
+    <div class="rx-symbol">Rx</div>
+
+    <div class="tratamiento-texto">
+        {{ consulta.tratamiento|linebreaksbr }}
+    </div>
+
+    <div class="firma-container">
+        <div class="firma-box">
+            <div class="linea-firma"></div>
+            <p class="firma-texto font-bold">Firma del Médico</p>
+            <p class="firma-texto" style="font-size: 11px; margin-top: 3px;">Cédula Profesional: XXXXXXX</p>
+        </div>
+        <div style="clear: both;"></div> 
+    </div>
+
+    <div class="footer">
+        Av. Principal 123, Colonia Centro, Ciudad, Estado, C.P. 12345 | www.clinicamedica.com | contacto@clinicamedica.com
+    </div>
+
+</body>
+</html>

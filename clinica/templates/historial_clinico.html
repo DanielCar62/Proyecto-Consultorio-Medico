@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nota Médica - {{ paciente.nombre_completo }}</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f6;
+            color: #2b3452;
+        }
+
+        .navbar-custom {
+            background: linear-gradient(90deg, #198754 0%, #157347 100%);
+            padding: 1rem 0;
+        }
+
+        .panel-card {
+            border: none;
+            border-radius: 12px;
+            background-color: #ffffff;
+            border-top: 5px solid #198754;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #495057;
+            font-size: 0.9rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .form-control {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 0.6rem 1rem;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+        }
+
+        .form-control:focus {
+            background-color: #ffffff;
+            border-color: #198754;
+            box-shadow: 0 0 0 0.25rem rgba(25, 135, 84, 0.25);
+        }
+
+        .input-group-text {
+            background-color: #f8f9fa;
+            border-color: #dee2e6;
+            color: #6c757d;
+            border-radius: 8px 0 0 8px;
+        }
+
+        .input-alergias {
+            border-color: #f8d7da;
+            background-color: #fff5f5;
+        }
+        .input-alergias:focus {
+            border-color: #dc3545;
+            box-shadow: 0 0 0 0.25rem rgba(220, 53, 69, 0.25);
+        }
+
+        .section-title {
+            position: relative;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.5rem;
+            margin-top: 2rem;
+            font-weight: 700;
+            color: #198754;
+            font-size: 1.1rem;
+            border-bottom: 2px solid #e9ecef;
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title:first-of-type {
+            margin-top: 0;
+        }
+
+        .btn-action {
+            border-radius: 8px;
+            font-weight: 600;
+            padding: 0.7rem 1.5rem;
+            transition: all 0.2s;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom shadow-sm mb-4">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="{% url 'panel_medico' %}">
+                <i class="bi bi-arrow-left-circle me-2 fs-4"></i>
+                <span class="fw-bold">Volver al Panel</span>
+            </a>
+            
+            <div class="d-flex align-items-center ms-auto bg-white bg-opacity-10 rounded-pill px-3 py-1">
+                <i class="bi bi-person-badge text-white me-2"></i>
+                <span class="text-white fw-medium">Dr. {{ user.username }}</span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container pb-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                
+                <div class="card shadow-sm panel-card">
+                    <div class="card-header bg-transparent border-bottom px-4 py-3 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+                        <div>
+                            <h4 class="mb-0 fw-bold text-dark">Nueva Nota Médica</h4>
+                            <span class="text-muted small">Complete los datos de la consulta actual.</span>
+                        </div>
+                        <div class="bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-semibold d-flex align-items-center">
+                            <i class="bi bi-person-circle me-2 fs-5"></i>
+                            {{ paciente.nombre_completo }}
+                        </div>
+                    </div>
+
+                    <div class="card-body p-4 p-md-5">
+                        <form method="POST">
+                            {% csrf_token %}
+                            
+                            <h5 class="section-title"><i class="bi bi-heart-pulse me-2"></i> Signos Vitales</h5>
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-3 col-sm-6">
+                                    <label class="form-label">Presión Arterial</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text border-end-0"><i class="bi bi-activity"></i></span>
+                                        <input type="text" name="presion" class="form-control border-start-0 ps-0" placeholder="Ej. 120/80">
+                                    </div>
+                                </div>
+                                <div class="col-md-3 col-sm-6">
+                                    <label class="form-label">Peso (kg)</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text border-end-0"><i class="bi bi-speedometer2"></i></span>
+                                        <input type="text" name="peso" class="form-control border-start-0 ps-0" placeholder="Ej. 70">
+                                    </div>
+                                </div>
+                                <div class="col-md-3 col-sm-6">
+                                    <label class="form-label">Temperatura (°C)</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text border-end-0"><i class="bi bi-thermometer-half"></i></span>
+                                        <input type="text" name="temperatura" class="form-control border-start-0 ps-0" placeholder="Ej. 37.5">
+                                    </div>
+                                </div>
+                                <div class="col-md-3 col-sm-6">
+                                    <label class="form-label">Frecuencia (lpm)</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text border-end-0"><i class="bi bi-heart"></i></span>
+                                        <input type="text" name="frecuencia" class="form-control border-start-0 ps-0" placeholder="Ej. 80">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <h5 class="section-title"><i class="bi bi-clipboard-data me-2"></i> Evaluación Clínica</h5>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-bold text-danger"><i class="bi bi-exclamation-triangle me-1"></i> Alergias Conocidas</label>
+                                <textarea name="alergias" class="form-control input-alergias" rows="1" placeholder="Si no tiene, dejar en blanco..."></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Motivo de Consulta y Síntomas</label>
+                                <textarea name="sintomas" class="form-control" rows="2" placeholder="Describa los síntomas reportados por el paciente..." required></textarea>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label class="form-label">Diagnóstico Clínico (CIE-10)</label>
+                                <div class="input-group">
+                                    <span class="input-group-text border-end-0"><i class="bi bi-search"></i></span>
+                                    <input type="text" name="diagnostico" class="form-control border-start-0 ps-0" placeholder="Ej. J00 - Resfriado común" required>
+                                </div>
+                            </div>
+
+                            <h5 class="section-title"><i class="bi bi-capsule me-2"></i> Tratamiento y Receta</h5>
+                            <div class="mb-4">
+                                <label class="form-label">Medicamentos e Indicaciones</label>
+                                <textarea name="tratamiento" class="form-control" rows="4" placeholder="Ej. Paracetamol 500mg cada 8 horas por 3 días..." required></textarea>
+                            </div>
+
+                            <hr class="text-muted opacity-25 my-4">
+
+                            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-3 mt-4">
+                                <a href="{% url 'panel_medico' %}" class="btn btn-light border text-muted btn-action w-100 w-sm-auto order-2 order-sm-1">
+                                    <i class="bi bi-x-circle me-1"></i> Cancelar
+                                </a>
+                                <button type="submit" class="btn btn-success btn-action shadow-sm w-100 w-sm-auto order-1 order-sm-2">
+                                    <i class="bi bi-check2-circle me-1"></i> Guardar y Generar PDF
+                                </button>
+                            </div>
+
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

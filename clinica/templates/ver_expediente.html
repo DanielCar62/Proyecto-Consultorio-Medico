@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expediente Clínico - {{ paciente.nombre_completo }}</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f6;
+            color: #2b3452;
+        }
+
+        .navbar-custom {
+            background: linear-gradient(90deg, #198754 0%, #157347 100%);
+            padding: 1rem 0;
+        }
+
+        .profile-card {
+            border: none;
+            border-radius: 12px;
+            background-color: #ffffff;
+        }
+        
+        .avatar-circle {
+            width: 60px;
+            height: 60px;
+            background-color: #e9ecef;
+            color: #6c757d;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+        }
+
+        .consultation-card {
+            border: none;
+            border-radius: 12px;
+            border-left: 5px solid #0d6efd; 
+            transition: all 0.2s;
+        }
+        
+        .consultation-card:hover {
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.08) !important;
+            transform: translateY(-2px);
+        }
+
+        .vitals-bar {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 0.8rem 1rem;
+            border: 1px solid #e9ecef;
+        }
+        
+        .vital-item {
+            font-size: 0.9rem;
+            color: #495057;
+            display: flex;
+            align-items: center;
+        }
+
+        .vital-item strong {
+            color: #2b3452;
+            margin-left: 0.3rem;
+            margin-right: 0.1rem;
+        }
+
+        .section-title {
+            font-weight: 700;
+            color: #2b3452;
+            position: relative;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .note-title {
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom shadow-sm mb-4">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="{% url 'panel_medico' %}">
+                <i class="bi bi-arrow-left-circle me-2 fs-4"></i>
+                <span class="fw-bold">Volver al Panel</span>
+            </a>
+            
+            <div class="d-flex align-items-center ms-auto bg-white bg-opacity-10 rounded-pill px-3 py-1">
+                <i class="bi bi-person-badge text-white me-2"></i>
+                <span class="text-white fw-medium">Dr. {{ user.username }}</span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container pb-5">
+        
+        <div class="card shadow-sm profile-card mb-5">
+            <div class="card-body p-4">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                    <div class="d-flex align-items-center">
+                        <div class="avatar-circle me-3 shadow-sm bg-primary bg-opacity-10 text-primary">
+                            <i class="bi bi-person-fill"></i>
+                        </div>
+                        <div>
+                            <span class="text-muted small fw-semibold text-uppercase tracking-wide">Expediente Clínico</span>
+                            <h2 class="fw-bold text-dark mb-1">{{ paciente.nombre_completo }}</h2>
+                            <div class="text-secondary">
+                                <i class="bi bi-telephone-fill me-1 opacity-75"></i> 
+                                {{ paciente.telefono|default_if_none:"Sin teléfono registrado" }}
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <a href="{% url 'crear_historial' paciente.id %}" class="btn btn-success shadow-sm me-2">
+                            <i class="bi bi-plus-circle me-1"></i> Nueva Consulta
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex align-items-center mb-4">
+            <h4 class="section-title mb-0"><i class="bi bi-journal-medical text-primary me-2"></i>Historial de Consultas</h4>
+            <span class="badge bg-secondary ms-3 rounded-pill">{{ consultas|length }} Registros</span>
+        </div>
+
+        <div class="row g-4">
+            {% for consulta in consultas %}
+            <div class="col-12">
+                <div class="card shadow-sm consultation-card bg-white">
+                    <div class="card-body p-4">
+                        
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-3 border-bottom">
+                            <div class="d-flex align-items-center mb-3 mb-md-0">
+                                <div class="bg-light rounded p-2 me-3 text-center" style="min-width: 60px;">
+                                    <span class="d-block fw-bold text-primary fs-5 lh-1">{{ consulta.fecha_consulta|date:"d" }}</span>
+                                    <span class="d-block text-muted small text-uppercase">{{ consulta.fecha_consulta|date:"M Y" }}</span>
+                                </div>
+                                <div>
+                                    <h5 class="fw-bold mb-0 text-dark">Consulta General</h5>
+                                    <span class="text-muted small">Atendido por Dr. {{ user.username }}</span>
+                                </div>
+                            </div>
+                            <a href="{% url 'receta_pdf' consulta.id %}" target="_blank" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-medium">
+                                <i class="bi bi-file-earmark-pdf-fill me-1"></i> Descargar Receta
+                            </a>
+                        </div>
+                        
+                        <div class="vitals-bar mb-4 d-flex flex-wrap gap-4">
+                            <div class="vital-item" title="Peso">
+                                <i class="bi bi-speedometer2 text-muted"></i> 
+                                <strong>{{ consulta.peso|default:"--" }}</strong> kg
+                            </div>
+                            <div class="vital-item" title="Altura">
+                                <i class="bi bi-arrows-vertical text-muted"></i> 
+                                <strong>{{ consulta.altura|default:"--" }}</strong> m
+                            </div>
+                            <div class="vital-item" title="Presión Arterial">
+                                <i class="bi bi-activity text-muted"></i> 
+                                <strong>{{ consulta.presion_arterial|default:"--" }}</strong>
+                            </div>
+                            <div class="vital-item" title="Temperatura">
+                                <i class="bi bi-thermometer-half text-muted"></i> 
+                                <strong>{{ consulta.temperatura|default:"--" }}</strong> °C
+                            </div>
+                            <div class="vital-item" title="Frecuencia Cardíaca">
+                                <i class="bi bi-heart-pulse text-muted"></i> 
+                                <strong>{{ consulta.frecuencia_cardiaca|default:"--" }}</strong> lpm
+                            </div>
+                        </div>
+
+                        {% if consulta.alergias %}
+                        <div class="alert border-danger bg-danger bg-opacity-10 text-danger py-2 px-3 mb-4 d-flex align-items-center rounded-3">
+                            <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
+                            <div><strong>Alergias Registradas:</strong> {{ consulta.alergias }}</div>
+                        </div>
+                        {% endif %}
+
+                        <div class="row g-4 mt-1">
+                            <div class="col-md-4">
+                                <h6 class="note-title text-danger fw-bold">
+                                    <i class="bi bi-chat-square-text me-2"></i> Motivo / Síntomas
+                                </h6>
+                                <p class="text-secondary small lh-lg mb-0 ps-4">{{ consulta.sintomas }}</p>
+                            </div>
+                            <div class="col-md-4">
+                                <h6 class="note-title text-success fw-bold">
+                                    <i class="bi bi-clipboard2-check me-2"></i> Diagnóstico
+                                </h6>
+                                <p class="text-secondary small lh-lg mb-0 ps-4">{{ consulta.diagnostico }}</p>
+                            </div>
+                            <div class="col-md-4">
+                                <h6 class="note-title text-primary fw-bold">
+                                    <i class="bi bi-capsule me-2"></i> Tratamiento
+                                </h6>
+                                <p class="text-secondary small lh-lg mb-0 ps-4">{{ consulta.tratamiento }}</p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+            
+            {% empty %}
+            <div class="col-12">
+                <div class="card shadow-sm border-0 py-5 bg-white text-center rounded-4">
+                    <div class="card-body">
+                        <i class="bi bi-folder-x display-1 text-muted opacity-25 mb-3 d-block"></i>
+                        <h4 class="text-dark fw-bold">Sin Historial Clínico</h4>
+                        <p class="text-muted mb-4">Este paciente es de nuevo ingreso y aún no tiene consultas registradas.</p>
+                        <a href="{% url 'crear_historial' paciente.id %}" class="btn btn-success px-4 rounded-pill">
+                            <i class="bi bi-plus-lg me-1"></i> Iniciar Primera Consulta
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
